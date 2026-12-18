@@ -1,132 +1,149 @@
 
-(()=>{
-  const _0xMAN = Math.floor(Math.random() * 2);
-  const _0xAWK = _0xMAN > 0
-    ? "https://cjccmeaosxnauhzeleuj.supabase.co/functions/v1/quewkyo-weker2"
-    : "https://cjccmeaosxnauhzeleuj.supabase.co/functions/v1/quewkyo";
+(() => {
+    "use strict";
 
-  const _0xA = [
-    "signupS","loginS","change-sessionlogupbtn","home",
-    "signup-confirmbtn","usernameINP2","passwordINP2",
-    "updatesaldobtn","saldo_base","saldo_unayky","saldo_bowk",
-    "login-confirmbtn","usernameINP","passwordINP",
-    "helcome_message","signup","login","verify-balance",
-    _0xAWK,"application/json",
-    "Please fill in all fields.","Erro! ",
-    "Sucesso! Faça login","Preencha todos os cammpos!",
-    "Error ","QNK-BASE: ","QNK-UNAYKY: ","QNK-BOWK: ",
-    "Welcome "
-  ];
+    const $ = id => document.getElementById(id);
 
-  const _0xB = n => document.getElementById(_0xA[n]);
+    const API = "https://cjccmeaosxnauhzeleuj.supabase.co/functions/v1/quewkyo-weker3";
+    const INTERVAL = 3000;
 
-  let _0xC = "";
-  let _0xE = false;
+    const ui = {
+        signup: $("signupS"),
+        login: $("loginS"),
+        toggle: $("change-sessionlogupbtn"),
+        home: $("home"),
+        signupButton: $("signup-confirmbtn"),
+        signupUser: $("usernameINP2"),
+        signupPass: $("passwordINP2"),
+        updateButton: $("updatesaldobtn"),
+        base: $("saldo_base"),
+        unayky: $("saldo_unayky"),
+        bowk: $("saldo_bowk"),
+        kony: $("saldo_qnkkony"),
+        loginButton: $("login-confirmbtn"),
+        loginUser: $("usernameINP"),
+        loginPass: $("passwordINP"),
+        welcome: $("helcome_message")
+    };
 
-  const _0xF = async p => {
-    const r = await fetch(_0xA[18], {
-      method: "POST",
-      headers: {"Content-Type": _0xA[19]},
-      body: JSON.stringify(p)
-    });
-    return await r.json();
-  };
+    let username = "";
+    let loggedIn = false;
+    let updating = false;
+    let timer = null;
 
-  const _0x10 = async () => {
-    const r = await _0xF({
-      action: _0xA[17],
-      username: _0xC
-    });
+    const request = async data => {
+        const response = await fetch(API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+        });
 
-    if (!r.user) throw new Error("User data unavailable");
+        const result = await response.json();
 
-    const u = r.user;
+        if (!response.ok || result.success === false)
+            throw new Error(result.erro || `HTTP ${response.status}`);
 
-    [
-      _0xB(8).textContent,
-      _0xB(9).textContent,
-      _0xB(10).textContent
-    ] = [
-      _0xA[25] + Number(u.qnk_base),
-      _0xA[26] + Number(u.qnk_unayky),
-      _0xA[27] + Number(u.qnk_bowk)
-    ];
-  };
+        return result;
+    };
 
-  const _0x11 = () => {
-    if (_0xE) {
-      [
-        _0xB(0).style.display,
-        _0xB(1).style.display,
-        _0xB(2).style.display,
-        _0xB(3).style.display
-      ] = ["none","none","none","block"];
-    }
+    const setScreen = () => {
+        ui.signup.style.display = "none";
+        ui.login.style.display = "none";
+        ui.toggle.style.display = "none";
+        ui.home.style.display = "block";
+    };
 
-    setTimeout(_0x11, 100);
-  };
+    const updateBalance = async () => {
+        if (!loggedIn || updating) return;
 
-  _0xB(2).onclick = () => {
-    const s = _0xB(1).style.display === "none";
-    _0xB(1).style.display = s ? "block" : "none";
-    _0xB(0).style.display = s ? "none" : "block";
-  };
+        updating = true;
 
-  _0xB(4).onclick = async () => {
-    const [u,p] = [5,6].map(i => _0xB(i).value);
+        try {
+            const { user } = await request({
+                action: "verify-balance",
+                username
+            });
 
-    if (!u || !p) return alert(_0xA[20]);
+            if (!user) throw new Error("Usuário não encontrado.");
 
-    try {
-      const r = await _0xF({
-        action: _0xA[15],
-        username: u,
-        password: p
-      });
+            ui.base.textContent = `QNK-BASE: ${Number(user.qnk_base)}`;
+            ui.unayky.textContent = `QNK-UNAYKY: ${Number(user.qnk_unayky)}`;
+            ui.bowk.textContent = `QNK-BOWK: ${Number(user.qnk_bowk)}`;
+            ui.kony.textContent = `QNK-KONY: ${Number(user.qnk_kony)}`;
+        } catch (error) {
+            console.error("Balance update:", error);
+        } finally {
+            updating = false;
+        }
+    };
 
-      if (r.success === false) return alert(_0xA[21] + r.erro);
+    const startAutoUpdate = () => {
+        clearInterval(timer);
+        updateBalance();
+        timer = setInterval(updateBalance, INTERVAL);
+    };
 
-      alert(_0xA[22]);
-    } catch(e) {
-      alert(_0xA[21] + e.message);
-    }
-  };
+    ui.toggle.onclick = () => {
+        const showLogin = ui.login.style.display === "none";
 
-  _0xB(7).onclick = async () => {
-    if (_0xE) {
-      try {
-        await _0x10();
-      } catch(e) {
-        console.error(e);
-      }
-    }
-  };
+        ui.login.style.display = showLogin ? "block" : "none";
+        ui.signup.style.display = showLogin ? "none" : "block";
+    };
 
-  _0xB(11).onclick = async () => {
-    const [u,p] = [12,13].map(i => _0xB(i).value);
+    ui.signupButton.onclick = async () => {
+        const username = ui.signupUser.value.trim();
+        const password = ui.signupPass.value;
 
-    if (!u || !p) return alert(_0xA[23]);
+        if (!username || !password)
+            return alert("Preencha todos os campos.");
 
-    try {
-      const r = await _0xF({
-        action: _0xA[16],
-        username: u,
-        password: p
-      });
+        try {
+            await request({
+                action: "signup",
+                username,
+                password
+            });
 
-      if (r.success === false || !r.user)
-        return alert(_0xA[24] + (r.erro || "Login failed"));
+            alert("Cadastro realizado! Faça login.");
+        } catch (error) {
+            alert("Erro no cadastro: " + error.message);
+        }
+    };
 
-      _0xC = r.user.username;
-      _0xE = true;
+    ui.loginButton.onclick = async () => {
+        const inputUsername = ui.loginUser.value.trim();
+        const password = ui.loginPass.value;
 
-      _0xB(14).textContent = _0xA[28] + _0xC;
+        if (!inputUsername || !password)
+            return alert("Preencha todos os campos.");
 
-      await _0x10();
-    } catch(e) {
-      alert(_0xA[24] + e.message);
-    }
-  };
+        ui.loginButton.disabled = true;
 
-  _0x11();
+        try {
+            const result = await request({
+                action: "login",
+                username: inputUsername,
+                password
+            });
+
+            if (!result.user)
+                throw new Error("Resposta inválida do servidor.");
+
+            username = result.user.username;
+            loggedIn = true;
+
+            ui.welcome.textContent = "Welcome " + username;
+            ui.loginPass.value = "";
+
+            setScreen();
+            startAutoUpdate();
+        } catch (error) {
+            alert("Erro no login: " + error.message);
+        } finally {
+            ui.loginButton.disabled = false;
+        }
+    };
+
+    ui.updateButton.onclick = updateBalance;
+
 })();

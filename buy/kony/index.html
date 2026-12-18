@@ -1,0 +1,343 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09090f">
+<title>QNK-KONY</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    min-height:100vh;display:grid;place-items:center;
+    padding:20px;background:#09090f;color:#eeeef5;
+    font-family:Arial,sans-serif
+}
+main{
+    width:100%;max-width:430px;padding:25px;
+    background:#12121c;border:1px solid #29293b;
+    border-radius:17px
+}
+header,.total{
+    display:flex;align-items:center;justify-content:space-between
+}
+header{margin-bottom:30px}
+.logo{font-weight:800;font-size:21px}
+.network{
+    padding:7px 10px;border-radius:20px;
+    color:#b69aff;background:#29203d;font-size:11px
+}
+h1{font-size:29px;margin-bottom:8px}
+.sub{color:#89899e;font-size:13px;margin-bottom:24px}
+.price{
+    background:#1b1b2b;padding:17px;border-radius:11px;
+    margin-bottom:20px
+}
+small,label{color:#9292a9;font-size:11px}
+.price h2{font-size:25px;color:#b69aff;margin:8px 0}
+label{display:block;margin:15px 0 7px}
+input{
+    width:100%;padding:13px;border-radius:8px;
+    border:1px solid #343448;background:#1b1b29;
+    color:white;outline:none;font-size:14px
+}
+input:focus{border-color:#9874ff}
+button{
+    width:100%;padding:14px;margin-top:13px;
+    border:0;border-radius:9px;background:#8b5cf6;
+    color:white;font-weight:bold;cursor:pointer
+}
+button.secondary{background:#252538}
+button:disabled{opacity:.5;cursor:wait}
+.total{
+    margin-top:18px;padding:16px 0;
+    border-top:1px solid #303047
+}
+.total strong{color:#b69aff}
+#status{
+    margin-top:17px;color:#aaaabd;font-size:12px;
+    line-height:1.6;overflow-wrap:anywhere
+}
+footer{
+    text-align:center;color:#69697e;
+    font-size:10px;margin-top:25px
+}
+</style>
+</head>
+
+<body>
+<main>
+<header>
+    <div class="logo">QNK-KONY</div>
+    <span class="network">SEPOLIA</span>
+</header>
+
+<h1>Acquire KONY.</h1>
+<p class="sub">The Quewkyo experimental economy.</p>
+
+<div class="price">
+    <small>PRICE PER KONY</small>
+    <h2>0.0001 ETH</h2>
+    <small>Sepolia test ETH</small>
+</div>
+
+<label>Username</label>
+<input id="username" autocomplete="username"
+       maxlength="64" placeholder="Username">
+
+<label>Password</label>
+<input id="password" type="password"
+       autocomplete="current-password"
+       maxlength="256" placeholder="Password">
+
+<button class="secondary" id="connect">
+    Connect wallet
+</button>
+
+<label>Quantity</label>
+<input id="quantity" type="number"
+       min="1" max="100000" step="1" value="100">
+
+<div class="total">
+    <span>Total</span>
+    <strong id="total">0.0100 ETH</strong>
+</div>
+
+<label>Existing transaction hash (optional)</label>
+<input id="txHash" placeholder="0x...">
+
+<button id="buy">Buy QNK-KONY</button>
+
+<p id="status">Connect your Sepolia wallet to begin.</p>
+
+<footer>
+    Testnet only. No real monetary value.
+</footer>
+</main>
+
+<script>
+"use strict";
+
+const CFG = {
+    chain: "0xaa36a7",
+    wallet: "0x8a617A50Dc91DBA6F3b117b6C8E9F9Df3e77C76C",
+    price: 100000000000000n,
+    confirmations: 12,
+    endpoint: "https://cjccmeaosxnauhzeleuj.supabase.co/functions/v1/qnkkony-buy",
+};
+
+const $ = id => document.getElementById(id);
+const status = message => $("status").textContent = message;
+
+let account = "";
+let busy = false;
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
+
+function quantity(){
+    const n = Number($("quantity").value);
+
+    if(!Number.isSafeInteger(n) || n < 1 || n > 100000)
+        throw Error("Invalid quantity.");
+
+    return n;
+}
+
+function updateTotal(){
+    try{
+        const wei = BigInt(quantity()) * CFG.price;
+        $("total").textContent =
+            (Number(wei) / 1e18).toFixed(4) + " ETH";
+    }catch{
+        $("total").textContent = "Invalid quantity";
+    }
+}
+
+$("quantity").addEventListener("input",updateTotal);
+
+async function connect(){
+    if(!window.ethereum)
+        throw Error("MetaMask not found.");
+
+    const accounts = await ethereum.request({
+        method:"eth_requestAccounts"
+    });
+
+    if(!accounts.length)
+        throw Error("No account selected.");
+
+    let chain = await ethereum.request({
+        method:"eth_chainId"
+    });
+
+    if(chain !== CFG.chain){
+        await ethereum.request({
+            method:"wallet_switchEthereumChain",
+            params:[{chainId:CFG.chain}]
+        });
+
+        chain = await ethereum.request({method:"eth_chainId"});
+    }
+
+    if(chain !== CFG.chain)
+        throw Error("Wrong network.");
+
+    account = accounts[0];
+
+    $("connect").textContent =
+        account.slice(0,6) + "..." + account.slice(-4);
+
+    status("Wallet connected.");
+}
+
+$("connect").onclick = async () => {
+    try{await connect()}
+    catch(e){status(e.message)}
+};
+
+async function waitConfirmations(hash){
+    status("Waiting for blockchain confirmations...");
+
+    for(let i=0;i<120;i++){
+        const receipt = await ethereum.request({
+            method:"eth_getTransactionReceipt",
+            params:[hash]
+        });
+
+        if(receipt){
+            if(receipt.status !== "0x1")
+                throw Error("Transaction failed.");
+
+            const block = BigInt(await ethereum.request({
+                method:"eth_blockNumber"
+            }));
+
+            const txBlock = BigInt(receipt.blockNumber);
+            const count = block >= txBlock ? block-txBlock+1n : 0n;
+
+            status(
+                "Confirmations: " + count +
+                "/" + CFG.confirmations
+            );
+
+            if(count >= BigInt(CFG.confirmations))
+                return;
+        }
+
+        await sleep(5000);
+    }
+
+    throw Error("Confirmation timeout. Keep your transaction hash.");
+}
+
+async function buy(){
+    if(busy) return;
+
+    busy = true;
+    $("buy").disabled = true;
+
+    try{
+        if(!account) await connect();
+
+        const username = $("username").value.trim();
+        const password = $("password").value;
+        const amount = quantity();
+
+        if(!username || !password)
+            throw Error("Enter your credentials.");
+
+        if(await ethereum.request({method:"eth_chainId"}) !== CFG.chain)
+            throw Error("Wrong network.");
+
+        let hash = $("txHash").value.trim();
+
+        if(hash){
+            if(!/^0x[a-fA-F0-9]{64}$/.test(hash))
+                throw Error("Invalid transaction hash.");
+        }else{
+            const value = BigInt(amount) * CFG.price;
+
+            status("Waiting for transaction approval...");
+
+            hash = await ethereum.request({
+                method:"eth_sendTransaction",
+                params:[{
+                    from:account,
+                    to:CFG.wallet,
+                    value:"0x"+value.toString(16)
+                }]
+            });
+
+            $("txHash").value = hash;
+        }
+
+        const message = `QNK-KONY:${username}:${hash.toLowerCase()}`;
+
+        status("Sign wallet verification...");
+
+        const signature = await ethereum.request({
+            method:"personal_sign",
+            params:[message,account]
+        });
+
+        await waitConfirmations(hash);
+
+        status("Verifying purchase...");
+
+        const res = await fetch(CFG.endpoint,{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json",
+            },
+            body:JSON.stringify({
+                username,
+                senha:password,
+                quantidade:amount,
+                txHash:hash,
+                signature
+            })
+        });
+
+        const data = await res.json();
+
+        if(!res.ok)
+            throw Error(data.error || "Purchase failed.");
+
+        status(
+            "Purchase successful!\n"+
+            "Credited: "+data.credited+" KONY\n"+
+            "New balance: "+data.balance
+        );
+
+        $("password").value = "";
+        $("txHash").value = "";
+
+    }catch(e){
+        status(e.message || "Unexpected error.");
+    }finally{
+        busy = false;
+        $("buy").disabled = false;
+    }
+}
+
+$("buy").onclick = buy;
+
+if(window.ethereum){
+    ethereum.on("accountsChanged",accounts=>{
+        account = accounts[0] || "";
+        $("connect").textContent = account
+            ? account.slice(0,6)+"..."+account.slice(-4)
+            : "Connect wallet";
+    });
+
+    ethereum.on("chainChanged",()=>{
+        account = "";
+        status("Network changed. Reconnect wallet.");
+    });
+}
+
+updateTotal();
+</script>
+</body>
+</html>

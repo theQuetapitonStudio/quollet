@@ -4,554 +4,364 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Buy QNK-BASE | QUEWKYO</title>
-
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
-
 <style>
-body {
-    color: white;
-    background: black;
-    font-family: sans-serif;
+  :root {
+    --bg: #0b0d14;
+    --card: #131722;
+    --border: #252b3b;
+    --accent: #00d2ff;
+    --accent-hover: #00b8e6;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --danger: #ff4d4f;
+    --success: #22c55e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .container { width: 100%; max-width: 420px; text-align: center; }
+  .logo { font-size: 1.5rem; font-weight: 800; letter-spacing: 1px; margin-bottom: 12px; }
+  .logo span { color: var(--danger); }
+
+  .network {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #1a2030;
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+
+  h1 { font-size: 2rem; line-height: 1.1; margin-bottom: 10px; }
+  .gradient { color: var(--accent); }
+  .subtitle { font-size: 0.9rem; color: var(--muted); margin-bottom: 24px; line-height: 1.4; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: left;
+  }
+
+  .rate {
+    background: #0d1018;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
     text-align: center;
-    font-size: 75%;
-}
-button {
-    color: red;
-    background-color: aqua;
+    margin-bottom: 18px;
+  }
+  .rate small { display: block; color: var(--muted); font-size: 0.75rem; margin-bottom: 4px; }
+  .rate strong { font-size: 1.05rem; color: var(--accent); }
 
-    margin: 0px;
-    padding: 10px;
-    border-radius: 10%;
-}
-input {
-    color: rgb(30, 255, 0);
-    background-color: rgb(2, 94, 94);
-    margin: 0px;
-    padding: 10px;
-    border-radius: 15%;
-    
-}
-span {
-    color: red;
-}
+  .field { margin-bottom: 14px; }
+  label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+
+  input {
+    width: 100%;
+    background: #0d1018;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    outline: none;
+  }
+  input:focus { border-color: var(--accent); }
+
+  .amount-box { background: #0d1018; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .amount-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .amount-top input { border: none; background: transparent; padding: 0; font-size: 1.25rem; font-weight: 700; }
+  .token { font-weight: 700; color: var(--muted); }
+  .receive {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+  .receive strong { color: var(--text); }
+
+  .wallet { font-size: 0.8rem; color: var(--muted); text-align: center; margin: 14px 0; word-break: break-all; }
+
+  button {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 10px;
+    transition: opacity 0.2s, background 0.2s;
+  }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .connect { background: #252b3b; color: var(--text); }
+  .buy { background: var(--accent); color: #000; }
+  .buy:hover:not(:disabled) { background: var(--accent-hover); }
+
+  .status {
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    text-align: center;
+    margin-top: 8px;
+    min-height: 1.2em;
+  }
+  .status.error { color: var(--danger); }
+  .status.success { color: var(--success); }
+  .status.loading { color: var(--accent); }
+
+  .warning { margin-top: 16px; font-size: 0.75rem; color: var(--muted); text-align: center; line-height: 1.4; }
 </style>
-
 </head>
-
 <body>
 
 <div class="container">
+  <div class="logo">QUEW<span>KYO</span></div>
+  <div class="network"><div class="dot"></div> Ethereum Mainnet</div>
 
-    <div class="logo">QUEW<span>KYO</span></div>
+  <h1>Buy<br><span class="gradient">QNK-BASE</span></h1>
+  <p class="subtitle">
+    Buy QNK-BASE directly with EURC on Ethereum.
+    Your balance will be credited after the transaction is verified.
+  </p>
 
-    <div class="network">
-        <div class="dot"></div>
-        Polygon Mainnet
+  <div class="card">
+    <div class="rate">
+      <small>Current rate</small>
+      <strong>5 EURC = 1 QNK-BASE</strong>
     </div>
 
-    <h1>
-        Buy<br>
-        <span class="gradient">QNK-BASE</span>
-    </h1>
-
-    <p class="subtitle">
-        Buy QNK-BASE directly with POL on Polygon.
-        Your QNK-BASE balance will be credited after
-        the blockchain transaction is verified.
-    </p>
-
-    <div class="card">
-
-        <div class="rate">
-            <small>Current rate</small>
-            <strong>3 POL = 1 QNK-BASE</strong>
-        </div>
-
-        <div class="field">
-            <label>QUEWKYO Username</label>
-            <input id="username" placeholder="Your username">
-        </div>
-
-        <div class="field">
-            <label>Password</label>
-            <input id="password" type="password" placeholder="Your password">
-        </div>
-
-        <div class="field">
-            <label>Amount to buy</label>
-
-            <div class="amountBox">
-                <div class="amountTop">
-                    <input
-                        id="qnkAmount"
-                        type="number"
-                        min="1"
-                        step="1"
-                        value="1"
-                    >
-                    <span class="token">QNK</span>
-                </div>
-
-                <div class="receive">
-                    <span>You pay</span>
-                    <strong id="polAmount">15 POL</strong>
-                </div>
-            </div>
-        </div>
-
-        <div id="walletInfo" class="wallet">
-            Wallet not connected
-        </div>
-
-        <button class="connect" id="connectBtn">
-            Connect MetaMask
-        </button>
-
-        <button class="buy" id="buyBtn" disabled>
-            Buy QNK-BASE
-        </button>
-
-        <div id="status" class="status"></div>
-
-        <div class="warning">
-            Payments use native POL on Polygon Mainnet.
-            Always verify the recipient and amount in MetaMask.
-        </div>
-
+    <div class="field">
+      <label for="username">QUEWKYO Username</label>
+      <input id="username" placeholder="Your username" autocomplete="username">
     </div>
 
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="Your password" autocomplete="current-password">
+    </div>
+
+    <div class="field">
+      <label for="qnkAmount">Amount to buy</label>
+      <div class="amount-box">
+        <div class="amount-top">
+          <input id="qnkAmount" type="number" min="1" step="1" value="1">
+          <span class="token">QNK</span>
+        </div>
+        <div class="receive">
+          <span>You pay</span>
+          <strong id="eurcAmount">5 EURC</strong>
+        </div>
+      </div>
+    </div>
+
+    <div id="walletInfo" class="wallet">Wallet not connected</div>
+
+    <button class="connect" id="connectBtn">Connect MetaMask</button>
+    <button class="buy" id="buyBtn" disabled>Buy QNK-BASE</button>
+
+    <div id="status" class="status"></div>
+
+    <div class="warning">
+      Payments use EURC (ERC-20) on Ethereum Mainnet.
+      Always verify the recipient and amount in MetaMask.
+    </div>
+  </div>
 </div>
 
 <script>
+const EDGE_ENDPOINT = "https://cjccmeaosxnauhzeleuj.supabase.co/functions/v1/buyqnk";
+const ETH_CHAIN_ID = 1;
+const ETH_CHAIN_HEX = "0x1";
+const TREASURY = "0xe587ca958f78467e173eeef5559f4c253ed53a2b";
+const EURC_TOKEN = "0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c";
+const EURC_DECIMALS = 6;
+const EURC_PER_QNK = 5n;
+const ERC20_ABI = ["function transfer(address to, uint256 amount) returns (bool)"];
 
-// =====================================================
-// CONFIGURATION
-// =====================================================
-
-const EDGE_FUNCTION_URL =
-    "https://cjccmeaosxnauhzeleuj.supabase.co/functions/v1/buyqnk";
-
-const TREASURY =
-    "0xe587ca958f78467e173eeef5559f4c253ed53a2b";
-
-const POLYGON_CHAIN_ID = 137;
-
-const POLYGON_CHAIN_HEX = "0x89";
-
-const POLYGON_RPC =
-    "https://polygon-rpc.com";
-
-const WEI_PER_POL = 10n ** 18n;
-
-const POL_PER_QNK = 3n;
-
-const WEI_PER_QNK =
-    POL_PER_QNK * WEI_PER_POL;
-
-// =====================================================
-// STATE
-// =====================================================
+const $ = (id) => document.getElementById(id);
+const ui = {
+  username: $("username"),
+  password: $("password"),
+  qnkAmount: $("qnkAmount"),
+  eurcAmount: $("eurcAmount"),
+  walletInfo: $("walletInfo"),
+  connectBtn: $("connectBtn"),
+  buyBtn: $("buyBtn"),
+  status: $("status")
+};
 
 let provider = null;
 let signer = null;
 let walletAddress = null;
-
-// A pending hash is reused for verification retries.
-// This prevents accidentally paying twice after an API error.
 let pendingTxHash = null;
 
-// =====================================================
-// ELEMENTS
-// =====================================================
-
-const usernameInput =
-    document.getElementById("username");
-
-const passwordInput =
-    document.getElementById("password");
-
-const amountInput =
-    document.getElementById("qnkAmount");
-
-const polAmountText =
-    document.getElementById("polAmount");
-
-const connectBtn =
-    document.getElementById("connectBtn");
-
-const buyBtn =
-    document.getElementById("buyBtn");
-
-const walletInfo =
-    document.getElementById("walletInfo");
-
-const statusBox =
-    document.getElementById("status");
-
-// =====================================================
-// STATUS
-// =====================================================
-
-function status(message, type = "loading") {
-    statusBox.className = "status " + type;
-    statusBox.textContent = message;
+function setStatus(message, type = "loading") {
+  ui.status.className = `status ${type}`;
+  ui.status.textContent = message;
 }
-
-// =====================================================
-// AMOUNT
-// =====================================================
 
 function updateAmount() {
-    const qnk = Number(amountInput.value);
-
-    if (!Number.isSafeInteger(qnk) || qnk < 1) {
-        polAmountText.textContent = "Invalid amount";
-        return;
-    }
-
-    polAmountText.textContent =
-        (qnk * 15).toLocaleString("en-US") + " POL";
+  const qnk = Number(ui.qnkAmount.value);
+  if (!Number.isSafeInteger(qnk) || qnk < 1) {
+    ui.eurcAmount.textContent = "Invalid amount";
+    return;
+  }
+  ui.eurcAmount.textContent = `${(qnk * Number(EURC_PER_QNK)).toLocaleString("en-US")} EURC`;
 }
 
-amountInput.addEventListener("input", updateAmount);
-
-// =====================================================
-// CONNECT PROVIDER
-// =====================================================
-
-function initializeProvider() {
-    if (!window.ethereum) {
-        throw new Error("MetaMask was not detected.");
-    }
-
+async function ensureEthereumMainnet() {
+  if (!window.ethereum) throw new Error("MetaMask was not detected.");
+  provider = new ethers.BrowserProvider(window.ethereum);
+  const net = await provider.getNetwork();
+  if (Number(net.chainId) !== ETH_CHAIN_ID) {
+    await window.ethereum.request({
+      method: "wallet_switchEthereumChain",
+      params: [{ chainId: ETH_CHAIN_HEX }]
+    });
     provider = new ethers.BrowserProvider(window.ethereum);
+  }
 }
-
-// =====================================================
-// SWITCH TO POLYGON
-// =====================================================
-
-async function switchToPolygon() {
-    initializeProvider();
-
-    const network = await provider.getNetwork();
-
-    if (Number(network.chainId) === POLYGON_CHAIN_ID) {
-        return;
-    }
-
-    try {
-        await window.ethereum.request({
-            method: "wallet_switchEthereumChain",
-            params: [{
-                chainId: POLYGON_CHAIN_HEX
-            }]
-        });
-
-    } catch (error) {
-
-        if (error.code === 4902) {
-            await window.ethereum.request({
-                method: "wallet_addEthereumChain",
-                params: [{
-                    chainId: POLYGON_CHAIN_HEX,
-                    chainName: "Polygon Mainnet",
-                    nativeCurrency: {
-                        name: "POL",
-                        symbol: "POL",
-                        decimals: 18
-                    },
-                    rpcUrls: [POLYGON_RPC],
-                    blockExplorerUrls: [
-                        "https://polygonscan.com"
-                    ]
-                }]
-            });
-
-        } else {
-            throw error;
-        }
-    }
-
-    initializeProvider();
-
-    const updatedNetwork = await provider.getNetwork();
-
-    if (Number(updatedNetwork.chainId) !== POLYGON_CHAIN_ID) {
-        throw new Error("Please switch to Polygon Mainnet.");
-    }
-}
-
-// =====================================================
-// CONNECT WALLET
-// =====================================================
 
 async function connectWallet() {
-    if (!window.ethereum) {
-        status("MetaMask was not detected.", "error");
-        return;
-    }
-
-    connectBtn.disabled = true;
-
-    try {
-        initializeProvider();
-
-        await provider.send("eth_requestAccounts", []);
-
-        await switchToPolygon();
-
-        signer = await provider.getSigner();
-
-        walletAddress = await signer.getAddress();
-
-        walletInfo.textContent =
-            "Connected: " + walletAddress;
-
-        connectBtn.textContent = "Wallet Connected";
-
-        buyBtn.disabled = false;
-
-        status("Wallet connected successfully.", "success");
-
-    } catch (error) {
-        status(
-            error.message || "Could not connect wallet.",
-            "error"
-        );
-
-    } finally {
-        connectBtn.disabled = false;
-    }
+  ui.connectBtn.disabled = true;
+  try {
+    await ensureEthereumMainnet();
+    await provider.send("eth_requestAccounts", []);
+    signer = await provider.getSigner();
+    walletAddress = await signer.getAddress();
+    ui.walletInfo.textContent = `Connected: ${walletAddress}`;
+    ui.connectBtn.textContent = "Wallet Connected";
+    ui.buyBtn.disabled = false;
+    setStatus("Wallet connected.", "success");
+  } catch (err) {
+    setStatus(err.message || "Could not connect wallet.", "error");
+  } finally {
+    ui.connectBtn.disabled = false;
+  }
 }
 
-connectBtn.addEventListener("click", connectWallet);
+// Comunicação exclusiva do HTML com a Edge Function
+async function sendToEdge(txHash) {
+  const username = ui.username.value.trim();
+  const senha = ui.password.value;
+  if (!username || !senha) {
+    throw new Error("Enter your username and password.");
+  }
 
-// =====================================================
-// VERIFY PAYMENT WITH EDGE FUNCTION
-// =====================================================
+  setStatus(`Sending transaction to Edge Function...\n${txHash}`);
 
-async function verifyPayment(txHash) {
-    const username = usernameInput.value.trim();
-    const password = passwordInput.value;
+  const response = await fetch(EDGE_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      username,
+      senha,
+      wallet: walletAddress,
+      tx_hash: txHash
+    })
+  });
 
-    if (!username || !password) {
-        throw new Error("Enter your username and password to verify payment.");
-    }
+  const data = await response.json();
+  if (!response.ok || !data.success) {
+    throw new Error(data.error || "Edge verification failed.");
+  }
 
-    status(
-        "Payment sent. Verifying transaction with QUEWKYO...\n" +
-        txHash
-    );
-
-    const response = await fetch(EDGE_FUNCTION_URL, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            username: username,
-            senha: password,
-            wallet: walletAddress,
-            tx_hash: txHash
-        })
-    });
-
-    const result = await response.json();
-
-    if (!response.ok || !result.success) {
-        throw new Error(
-            result.error || "Payment verification failed."
-        );
-    }
-
-    pendingTxHash = null;
-
-    status(
-        "Purchase complete!\n\n" +
-        result.qnk_added +
-        " QNK-BASE added to your account.\n" +
-        "New balance: " +
-        result.new_balance +
-        " QNK-BASE",
-        "success"
-    );
+  pendingTxHash = null;
+  setStatus(
+    `Purchase complete!\n\n${data.qnk_added} QNK-BASE credited.\nNew balance: ${data.new_balance} QNK-BASE`,
+    "success"
+  );
 }
-
-// =====================================================
-// BUY QNK-BASE
-// =====================================================
 
 async function buyQNK() {
-    const username = usernameInput.value.trim();
-    const password = passwordInput.value;
-    const qnkAmount = Number(amountInput.value);
+  const username = ui.username.value.trim();
+  const senha = ui.password.value;
+  const qnk = Number(ui.qnkAmount.value);
 
-    if (!username) {
-        status("Enter your QUEWKYO username.", "error");
-        return;
+  if (!username) return setStatus("Enter your QUEWKYO username.", "error");
+  if (!senha) return setStatus("Enter your password.", "error");
+  if (!Number.isSafeInteger(qnk) || qnk < 1) return setStatus("QNK amount must be a whole number >= 1.", "error");
+  if (!walletAddress || !signer) return setStatus("Connect MetaMask first.", "error");
+
+  ui.buyBtn.disabled = true;
+  ui.connectBtn.disabled = true;
+
+  try {
+    if (pendingTxHash) {
+      await sendToEdge(pendingTxHash);
+      return;
     }
 
-    if (!password) {
-        status("Enter your password.", "error");
-        return;
+    await ensureEthereumMainnet();
+    signer = await provider.getSigner();
+    walletAddress = await signer.getAddress();
+
+    const amountUnits = BigInt(qnk) * EURC_PER_QNK * (10n ** BigInt(EURC_DECIMALS));
+    const eurc = new ethers.Contract(EURC_TOKEN, ERC20_ABI, signer);
+
+    setStatus(`Confirm ${qnk * Number(EURC_PER_QNK)} EURC in MetaMask...`);
+    const tx = await eurc.transfer(TREASURY, amountUnits);
+    pendingTxHash = tx.hash;
+
+    setStatus(`Waiting for blockchain confirmation...\n\n${tx.hash}`);
+    const receipt = await tx.wait(2);
+    if (!receipt || receipt.status !== 1) {
+      throw new Error("Transaction failed on Ethereum.");
     }
 
-    if (!Number.isSafeInteger(qnkAmount) || qnkAmount < 1) {
-        status("QNK amount must be a positive whole number.", "error");
-        return;
+    await sendToEdge(tx.hash);
+  } catch (err) {
+    console.error(err);
+    let msg = err.shortMessage || err.reason || err.message || "Purchase failed.";
+    if (msg.toLowerCase().includes("user rejected")) msg = "Transaction cancelled.";
+    if (pendingTxHash) {
+      msg += `\n\nSaved tx hash. Click Buy again to retry with Edge:\n${pendingTxHash}`;
     }
-
-    if (!walletAddress || !signer) {
-        status("Connect MetaMask first.", "error");
-        return;
-    }
-
-    buyBtn.disabled = true;
-    connectBtn.disabled = true;
-
-    try {
-
-        // =============================================
-        // RETRY VERIFICATION
-        // Do not send another payment if a hash is pending.
-        // =============================================
-
-        if (pendingTxHash) {
-            await verifyPayment(pendingTxHash);
-            return;
-        }
-
-        // =============================================
-        // ENSURE POLYGON
-        // =============================================
-
-        await switchToPolygon();
-
-        signer = await provider.getSigner();
-        walletAddress = await signer.getAddress();
-
-        // =============================================
-        // CALCULATE EXACT POL AMOUNT
-        // =============================================
-
-        const polWei =
-            BigInt(qnkAmount) * WEI_PER_QNK;
-
-        const polFormatted =
-            ethers.formatEther(polWei);
-
-        // =============================================
-        // CONFIRM NETWORK
-        // =============================================
-
-        const network = await provider.getNetwork();
-
-        if (Number(network.chainId) !== POLYGON_CHAIN_ID) {
-            throw new Error("Wrong network. Select Polygon Mainnet.");
-        }
-
-        // =============================================
-        // SEND NATIVE POL
-        // =============================================
-
-        status(
-            "Confirm the payment in MetaMask...\n\n" +
-            polFormatted + " POL"
-        );
-
-        const tx = await signer.sendTransaction({
-            to: TREASURY,
-            value: polWei
-        });
-
-        pendingTxHash = tx.hash;
-
-        status(
-            "Transaction sent. Waiting for 5 confirmations...\n\n" +
-            tx.hash
-        );
-
-        // =============================================
-        // WAIT FOR 5 CONFIRMATIONS
-        // =============================================
-
-        const receipt = await tx.wait(5);
-
-        if (!receipt || receipt.status !== 1) {
-            throw new Error("The POL transaction failed.");
-        }
-
-        // =============================================
-        // VERIFY AND CREDIT
-        // =============================================
-
-        await verifyPayment(tx.hash);
-
-    } catch (error) {
-        console.error(error);
-
-        let message =
-            error.shortMessage ||
-            error.reason ||
-            error.message ||
-            "Purchase failed.";
-
-        if (
-            message.toLowerCase().includes("user rejected")
-        ) {
-            message = "Transaction cancelled.";
-        }
-
-        if (pendingTxHash) {
-            message +=
-                "\n\nYour payment hash is saved in this page session. " +
-                "Click Buy again to retry verification without paying again.\n" +
-                pendingTxHash;
-        }
-
-        status(message, "error");
-
-    } finally {
-        buyBtn.disabled = !walletAddress;
-        connectBtn.disabled = false;
-    }
+    setStatus(msg, "error");
+  } finally {
+    ui.buyBtn.disabled = !walletAddress;
+    ui.connectBtn.disabled = false;
+  }
 }
 
-buyBtn.addEventListener("click", buyQNK);
-
-// =====================================================
-// WALLET EVENTS
-// =====================================================
+ui.qnkAmount.addEventListener("input", updateAmount);
+ui.connectBtn.addEventListener("click", connectWallet);
+ui.buyBtn.addEventListener("click", buyQNK);
 
 if (window.ethereum) {
-
-    window.ethereum.on("accountsChanged", (accounts) => {
-        walletAddress = null;
-        signer = null;
-
-        walletInfo.textContent =
-            "Wallet changed. Reconnect MetaMask.";
-
-        buyBtn.disabled = true;
-        connectBtn.textContent = "Connect MetaMask";
-
-        // Do not discard pendingTxHash.
-        // The user may need it to complete verification.
-    });
-
-    window.ethereum.on("chainChanged", () => {
-        window.location.reload();
-    });
+  window.ethereum.on("accountsChanged", () => {
+    walletAddress = null;
+    signer = null;
+    ui.walletInfo.textContent = "Wallet changed. Reconnect MetaMask.";
+    ui.buyBtn.disabled = true;
+    ui.connectBtn.textContent = "Connect MetaMask";
+  });
+  window.ethereum.on("chainChanged", () => window.location.reload());
 }
 
-// =====================================================
-// INITIALIZE
-// =====================================================
-
 updateAmount();
-
 </script>
-
 </body>
 </html>

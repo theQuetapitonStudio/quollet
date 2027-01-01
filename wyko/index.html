@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,8 +7,6 @@
 <meta name="color-scheme" content="dark">
 
 <title>WYKO Network — Buy WYKO with EURC</title>
-
-<meta name="description" content="Buy WYKO with EURC through the WYKO Network ecosystem. Follow the campaign's 0.001 ETH goal on Ethereum Mainnet, manage WYKO and WYKK balances, transfer funds and verify transactions.">
 
 <meta name="author" content="Quewkyo">
 <meta name="application-name" content="WYKO Network">
@@ -21,22 +18,18 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="WYKO Network">
 <meta property="og:title" content="WYKO Network — Buy WYKO with EURC">
-<meta property="og:description" content="Buy WYKO with EURC and follow the campaign's 0.001 ETH goal on Ethereum Mainnet.">
 <meta property="og:url" content="https://quollet.vercel.app/wyko">
 <meta property="og:locale" content="en_US">
 
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="WYKO Network — Buy WYKO with EURC">
-<meta name="twitter:description" content="Buy WYKO with EURC and follow the 0.001 ETH campaign goal on Ethereum Mainnet.">
-
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebPage",
   "name": "WYKO Network",
   "url": "https://quollet.vercel.app/wyko",
-  "description": "WYKO Network is a digital currency and wallet ecosystem developed by Quewkyo. WYKO can be purchased with EURC, while the campaign goal is measured in ETH.",
-  "inLanguage": "en",
+    "inLanguage": "en",
   "publisher": {
     "@type": "Organization",
     "name": "Quewkyo",
@@ -129,108 +122,6 @@ select:focus-visible{
   margin-top:6px;
   letter-spacing:2px;
   text-transform:uppercase;
-}
-
-/* DONATIONS */
-
-.donation-banner{
-  padding:17px;
-  background:rgba(17,17,22,.92);
-  border:1px solid rgba(118,101,255,.35);
-  border-radius:13px;
-  margin-bottom:17px;
-  box-shadow:0 10px 35px rgba(0,0,0,.2);
-}
-
-.donation-heading{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:8px;
-}
-
-.donation-heading strong{
-  font-size:12px;
-  color:#b4aaff;
-  letter-spacing:1px;
-}
-
-.donation-heading span{
-  font-size:9px;
-  color:var(--success);
-  white-space:nowrap;
-}
-
-.donation-message{
-  font-size:11px;
-  color:var(--muted);
-  line-height:1.6;
-  margin:10px 0 14px;
-}
-
-.donation-numbers{
-  display:flex;
-  justify-content:space-between;
-  align-items:end;
-  gap:8px;
-}
-
-.donation-current{
-  font-size:21px;
-  font-weight:800;
-  overflow-wrap:anywhere;
-}
-
-.donation-target{
-  font-size:11px;
-  color:var(--muted);
-  text-align:right;
-}
-
-.donation-progress{
-  height:7px;
-  background:#08080d;
-  border-radius:20px;
-  overflow:hidden;
-  margin-top:12px;
-}
-
-.donation-progress-fill{
-  height:100%;
-  width:0%;
-  border-radius:20px;
-  background:linear-gradient(90deg,#5141d9,#a99fff);
-  transition:width .5s ease;
-}
-
-.donation-footer{
-  display:flex;
-  justify-content:space-between;
-  margin-top:8px;
-  gap:8px;
-}
-
-.donation-footer span{
-  font-size:10px;
-  color:var(--muted);
-}
-
-.donation-address{
-  font-size:9px;
-  color:#a99fff;
-  overflow-wrap:anywhere;
-  margin-top:11px;
-  line-height:1.5;
-}
-
-.donation-copy{
-  background:var(--surface2);
-  border:1px solid var(--border);
-  color:white;
-  padding:6px 9px;
-  border-radius:6px;
-  font-size:10px;
-  margin-top:8px;
 }
 
 /* MAIN CARD */
@@ -795,6 +686,9 @@ input::placeholder{
     transition-duration:.01ms!important;
   }
 }
+.aads-slot{width:100%;margin:18px auto;display:flex;justify-content:center;overflow:hidden}
+.aads-slot iframe{max-width:100%}
+@media(max-width:480px){.aads-slot iframe{width:100%!important}}
 </style>
 </head>
 
@@ -806,54 +700,11 @@ input::placeholder{
   <p>Digital wallet infrastructure</p>
 </header>
 
-<section class="donation-banner" aria-label="Buy WYKO with EURC campaign">
-  <div class="donation-heading">
-    <strong>BUY WYKO WITH EURC</strong>
-    <span>● CAMPAIGN ACTIVE</span>
+<div class="aads-slot" aria-label="Advertisement">
+  <div id="frame" style="width:100%;margin:auto;position:relative;z-index:1;">
+    <iframe data-aa="2467550" src="//acceptable.a-ads.com/2467550/?size=Adaptive" title="Advertisement" loading="lazy" style="border:0;padding:0;width:70%;height:auto;overflow:hidden;display:block;margin:auto"></iframe>
   </div>
-
-  <p class="donation-message">
-    Get WYKO using EURC. The campaign's fundraising target is measured separately
-    in native ETH on Ethereum Mainnet. EURC is the payment currency for WYKO;
-    ETH is used only to track progress toward the campaign goal.
-  </p>
-
-  <div class="donation-numbers">
-    <div>
-      <div class="donation-current" id="donation-balance">Loading...</div>
-      <div class="donation-target">Current ETH balance</div>
-    </div>
-    <div class="donation-target">
-      GOAL<br>
-      <strong style="color:white;font-size:17px">0.001 ETH</strong>
-    </div>
-  </div>
-
-  <div class="donation-progress">
-    <div class="donation-progress-fill" id="donation-progress"></div>
-  </div>
-
-  <div class="donation-footer">
-    <span id="donation-percentage">0% completed</span>
-    <span id="donation-remaining">0.00100000 ETH remaining</span>
-  </div>
-
-  <div class="donation-address" id="donation-address">
-    0x8a617A50Dc91DBA6F3b117b6C8E9F9Df3e77C76C
-  </div>
-
-  <button class="donation-copy" id="donation-copy" type="button">
-    COPY ETH ADDRESS
-  </button>
-  <p class="donation-message" style="margin:10px 0 0">
-    Network: Ethereum Mainnet. The displayed balance is the total ETH held by this
-    address and may include ETH received outside this campaign. WYKO purchases are
-    made with EURC; this ETH tracker does not process EURC payments.
-  </p>
-  <div id="donation-status" role="status" aria-live="polite">
-    Connecting to Ethereum Mainnet...
-  </div>
-</section>
+</div>
 
 <main class="card">
 
@@ -1032,6 +883,12 @@ input::placeholder{
   </p>
 </section>
 
+<div class="aads-slot" aria-label="Advertisement">
+  <div id="frame" style="width:100%;margin:auto;position:relative;z-index:1;">
+    <iframe data-aa="2467550" src="//acceptable.a-ads.com/2467550/?size=Adaptive" title="Advertisement" loading="lazy" style="border:0;padding:0;width:70%;height:auto;overflow:hidden;display:block;margin:auto"></iframe>
+  </div>
+</div>
+
 <footer class="footer">
   WYKO Network · Digital Infrastructure
 </footer>
@@ -1129,72 +986,6 @@ async function apiRequest(payload){
     };
   }
 }
-
-/* ETH CAMPAIGN BALANCE */
-
-function formatETH(wei){
-  const base=1000000000000000000n;
-  const whole=wei/base;
-  const fraction=(wei%base).toString().padStart(18,"0").slice(0,8);
-  return whole.toString()+"."+fraction;
-}
-
-async function refreshDonations(){
-  const status=$("donation-status");
-
-  try{
-    const response=await fetch(ETH_RPC,{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        jsonrpc:"2.0",
-        method:"eth_getBalance",
-        params:[DONATION_WALLET,"latest"],
-        id:1
-      })
-    });
-
-    if(!response.ok)throw new Error("Ethereum RPC unavailable");
-
-    const data=await response.json();
-
-    if(data.error||typeof data.result!=="string"){
-      throw new Error(data.error?.message||"Unable to retrieve ETH balance");
-    }
-
-    const raw=BigInt(data.result);
-    const percentage=Math.min(100,Number(raw)*100/Number(ETH_GOAL_WEI));
-    const remaining=raw>=ETH_GOAL_WEI?0n:ETH_GOAL_WEI-raw;
-
-    $("donation-balance").textContent=formatETH(raw)+" ETH";
-    $("donation-progress").style.width=percentage+"%";
-    $("donation-percentage").textContent=percentage.toFixed(2)+"% completed";
-    $("donation-remaining").textContent=formatETH(remaining)+" ETH remaining";
-
-    status.textContent="● Live balance · Ethereum Mainnet";
-    status.style.color="var(--success)";
-
-  }catch(error){
-    console.error("ETH campaign balance error:",error);
-    status.textContent="Unable to retrieve live ETH balance. Try again later.";
-    status.style.color="var(--danger)";
-  }
-}
-
-refreshDonations();
-setInterval(refreshDonations,60000);
-
-/* COPY ETH ADDRESS */
-
-$("donation-copy").addEventListener("click",async()=>{
-  try{
-    await navigator.clipboard.writeText(DONATION_WALLET);
-    $("donation-copy").textContent="COPIED!";
-    setTimeout(() => $("donation-copy").textContent="COPY ETH ADDRESS",1500);
-  }catch(error){
-    $("donation-status").textContent="Unable to copy address.";
-  }
-});
 
 /* SCREEN MANAGEMENT */
 
